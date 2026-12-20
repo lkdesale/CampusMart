@@ -114,19 +114,53 @@ The tests start an in-memory MongoDB (it downloads a MongoDB binary the first ti
 
 ## Screenshots
 
-> TODO: add 3 to 5 screenshots (home with filters, listing detail, sell form, wishlist) in a `docs/screenshots/` folder and link them here, or add a short demo video link.
+## Live Demo
+
+**Try CampusMart:** 
+https://drive.google.com/file/d/1RfOav6k_3ggo-zL7t4Hsr7jJmiV0omHu/view?usp=drivesdk
+
+## Screenshots
+
+### Homepage
+<img width="1600" height="817" alt="image" src="https://github.com/user-attachments/assets/67945a0e-47c7-47cf-b432-e8021bd3c49f" />
+
+### Login Details
+<img width="1600" height="822" alt="image" src="https://github.com/user-attachments/assets/90463521-4e38-4061-ae36-43d430fbd7b6" />
+<img width="1600" height="815" alt="image" src="https://github.com/user-attachments/assets/3d29888b-53df-4b64-9506-cbb8fb312231" />
+
+### Listing Details
+<img width="1600" height="946" alt="image" src="https://github.com/user-attachments/assets/51a1b89e-40a2-4ef7-b5f6-4c24f578f43f" />
+<img width="1600" height="940" alt="image" src="https://github.com/user-attachments/assets/c78bb3b8-3778-4cad-b44a-e04d9bae215f" />
+<img width="1600" height="808" alt="image" src="https://github.com/user-attachments/assets/4fbc6271-f627-418c-8c7c-6ec94189ec6d" />
+<img width="1600" height="920" alt="image" src="https://github.com/user-attachments/assets/8b140bb1-2aa8-43e9-a5cc-ab473db25788" />
+
+
+### Sell an Item
+<img width="1600" height="939" alt="image" src="https://github.com/user-attachments/assets/cac562e1-a692-49ae-b659-9a7469aa53fb" />
+<img width="1600" height="906" alt="image" src="https://github.com/user-attachments/assets/4bdb2495-aade-4eae-bfcc-97b739b6a667" />
+
+
+### Wishlist
+<img width="1790" height="912" alt="image" src="https://github.com/user-attachments/assets/7cda165e-ad3d-4405-bfce-69645af07805" />
+
 
 ## AI development experience (Code0)
 
-> TODO: write 3 to 4 honest sentences in your own words: how you used Code0, what it was good at, where it was wrong or needed correcting, and what you learned. Details go in `docs/CODE0_LOG.md`.
+I used the CodeZero VS Code extension as an AI-assisted development tool while building CampusMart. It helped me understand code, work on frontend components, and troubleshoot development issues. I reviewed the suggestions and made corrections whenever needed to ensure they worked with the existing application. Through this experience, I learned to use AI assistance carefully and verify the generated code rather than relying on it blindly.
 
 ### Specific tasks where Code0 was used
 
-> TODO: list the 3 to 5 activities from `docs/CODE0_LOG.md` here (one line each).
+- Assisted in developing and refining React components for the CampusMart marketplace interface.
+- Helped identify and troubleshoot frontend errors and JSX issues during development.
+- Assisted in improving the responsive CSS styling and overall user interface.
+- Helped review and refine API integration between the React frontend and Express backend.
+- Assisted in understanding and improving existing code while maintaining the application's functionality.
 
 ## Known limitations
 
-- Listing images are URLs only (no file upload)
-- No in-app chat; buyers contact sellers by email or phone
-- No password reset or email verification
-- No refresh tokens; the JWT lasts 7 days
+## Known Limitations
+
+- Product images are currently added using image URLs; direct file uploads are not supported.
+- In-app messaging is not available. Buyers can contact sellers through their provided email or phone number.
+- Password reset and email verification features are not currently implemented.
+- JWT authentication uses a 7-day token expiry and does not currently support refresh tokens.
