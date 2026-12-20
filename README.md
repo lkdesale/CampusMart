@@ -14,18 +14,16 @@ A student marketplace where people on a campus buy and sell second-hand items: t
 - Seller contact details (email, phone) are only visible to logged-in users
 - Validation on every input, consistent JSON error responses, and friendly error messages in the UI
 
-
-
 ## Technology Stack
 
 CampusMart is developed using the MERN stack.
 
-| Layer | Technology | Purpose |
-|---|---|---|
-| Frontend | React.js | Building the user interface |
-| Backend | Node.js and Express.js | Server and REST API development |
-| Database | MongoDB | Storing users and marketplace listings |
-| Development | Vite | Running the React frontend |
+| Technology | Purpose |
+|---|---|
+| MongoDB | Database |
+| Express.js | Backend framework |
+| React.js | Frontend library |
+| Node.js | Backend runtime |
 
 ## Application architecture
 
@@ -112,12 +110,11 @@ cd server && npm test
 
 The tests start an in-memory MongoDB (it downloads a MongoDB binary the first time, so you need internet access once). They cover registration, login, validation, authorization (403 for non-owners), search and filters, the sold status, and the wishlist.
 
-## Screenshots
+## Project Demo
 
-## Live Demo
+Watch the CampusMart application demonstration:
 
-**Try CampusMart:** 
-https://drive.google.com/file/d/1RfOav6k_3ggo-zL7t4Hsr7jJmiV0omHu/view?usp=drivesdk
+[▶ Watch CampusMart Demo](https://drive.google.com/file/d/1RfOav6k_3ggo-zL7t4Hsr7jJmiV0omHu/view?usp=drivesdk)
 
 ## Screenshots
 
@@ -157,8 +154,6 @@ I used the CodeZero VS Code extension as an AI-assisted development tool while b
 - Assisted in understanding and improving existing code while maintaining the application's functionality.
 
 ## Known limitations
-
-## Known Limitations
 
 - Product images are currently added using image URLs; direct file uploads are not supported.
 - In-app messaging is not available. Buyers can contact sellers through their provided email or phone number.
