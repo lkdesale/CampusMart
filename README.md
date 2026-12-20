@@ -20,12 +20,12 @@ A student marketplace where people on a campus buy and sell second-hand items: t
 
 CampusMart is developed using the MERN stack.
 
-| Technology | Usage |
-|---|---|
-| MongoDB | Database |
-| Express.js | Backend framework |
-| React.js | Frontend development |
-| Node.js | Backend runtime |
+| Layer | Technology | Purpose |
+|---|---|---|
+| Frontend | React.js | Building the user interface |
+| Backend | Node.js and Express.js | Server and REST API development |
+| Database | MongoDB | Storing users and marketplace listings |
+| Development | Vite | Running the React frontend |
 
 ## Application architecture
 
