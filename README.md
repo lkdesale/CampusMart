@@ -14,15 +14,18 @@ A student marketplace where people on a campus buy and sell second-hand items: t
 - Seller contact details (email, phone) are only visible to logged-in users
 - Validation on every input, consistent JSON error responses, and friendly error messages in the UI
 
-## Technologies used
 
-| Layer | Tech |
+
+## Technology Stack
+
+CampusMart is developed using the MERN stack.
+
+| Technology | Usage |
 |---|---|
-| Database | MongoDB with Mongoose |
-| Backend | Node.js, Express.js, express-validator, jsonwebtoken, bcryptjs |
-| Frontend | React 18, React Router 6, Axios, Vite, plain CSS |
-| Testing | Jest, Supertest, mongodb-memory-server |
-| AI tool | Code0 VS Code extension |
+| MongoDB | Database |
+| Express.js | Backend framework |
+| React.js | Frontend development |
+| Node.js | Backend runtime |
 
 ## Application architecture
 
