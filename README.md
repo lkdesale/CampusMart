@@ -6,7 +6,7 @@ A student marketplace where people on a campus buy and sell second-hand items: t
 
 ## Features
 
-- Register and log in with email and password (JWT authentication, bcrypt-hashed passwords)
+- Register and log in with email and password (JWT authentication)
 - Browse listings with search, category and condition filters, price range, sorting and pagination
 - Post, edit and delete your own listings (ownership is enforced on the server)
 - Mark a listing as sold, which removes it from public browsing
