@@ -1,10 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import api, { errorMessage, CATEGORIES, CONDITIONS } from '../api';
+import { useAuth } from '../context/AuthContext.jsx';
+import api, {
+  deleteListingImage,
+  errorMessage,
+  CATEGORIES,
+  CONDITIONS,
+  imageFileError,
+  resolveImageUrl,
+  uploadListingImage,
+} from '../api';
 
 const blank = {
   title: '',
   description: '',
+  specifications: '',
   price: '',
   category: 'books',
   condition: 'good',
@@ -15,10 +25,34 @@ export default function ListingForm() {
   const { id } = useParams();
   const editing = Boolean(id);
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [form, setForm] = useState(blank);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState('');
+  const [previewError, setPreviewError] = useState(false);
+  const imageInput = useRef(null);
+
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreviewUrl('');
+      return undefined;
+    }
+
+    const url = URL.createObjectURL(imageFile);
+    setImagePreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
+
+  const previewSource = imageFile
+    ? imagePreviewUrl
+    : resolveImageUrl(form.imageUrl);
+
+  useEffect(() => {
+    setPreviewError(false);
+  }, [previewSource]);
 
   useEffect(() => {
     if (!editing) return;
@@ -29,6 +63,7 @@ export default function ListingForm() {
         const {
           title,
           description,
+          specifications,
           price,
           category,
           condition,
@@ -38,6 +73,7 @@ export default function ListingForm() {
         setForm({
           title,
           description,
+          specifications: specifications || '',
           price,
           category,
           condition,
@@ -51,14 +87,42 @@ export default function ListingForm() {
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
   };
 
+  const chooseImage = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const validationError = imageFileError(file);
+    if (validationError) {
+      setError(validationError);
+      e.target.value = '';
+      return;
+    }
+
+    setError('');
+    setImageFile(file);
+  };
+
+  const clearImage = () => {
+    setImageFile(null);
+    setForm((prev) => ({ ...prev, imageUrl: '' }));
+    if (imageInput.current) imageInput.current.value = '';
+  };
+
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
     setError('');
+    let uploadedImageUrl = '';
 
     try {
+      const imageUrl = imageFile
+        ? await uploadListingImage(imageFile)
+        : form.imageUrl;
+      if (imageFile) uploadedImageUrl = imageUrl;
+
       const payload = {
         ...form,
+        imageUrl,
         price: Number(form.price),
       };
 
@@ -68,7 +132,17 @@ export default function ListingForm() {
 
       navigate(`/listings/${res.data.listing._id}`);
     } catch (err) {
-      setError(errorMessage(err));
+      let message = errorMessage(err);
+      if (uploadedImageUrl && err.response) {
+        try {
+          await deleteListingImage(uploadedImageUrl);
+        } catch (cleanupError) {
+          message += ` Photo cleanup failed: ${errorMessage(cleanupError)}`;
+        }
+      } else if (uploadedImageUrl) {
+        message += ' The photo was retained because the listing save result could not be confirmed.';
+      }
+      setError(message);
     } finally {
       setBusy(false);
     }
@@ -135,6 +209,20 @@ export default function ListingForm() {
           </span>
         </label>
 
+        <label>
+          Product specifications <span className="optional-label">Optional</span>
+          <textarea
+            rows={4}
+            maxLength={2000}
+            value={form.specifications}
+            onChange={set('specifications')}
+            placeholder="Add seller-provided details such as size, material, model, or included accessories."
+          />
+          <span className="field-hint">
+            Share only details you know about this item.
+          </span>
+        </label>
+
         <div className="form-section-heading second">
           <div>
             <span className="form-step">02 / PRICING & CATEGORY</span>
@@ -184,6 +272,28 @@ export default function ListingForm() {
           </label>
         </div>
 
+        <section className="seller-profile-context" aria-labelledby="seller-profile-heading">
+          <div>
+            <span className="form-step">YOUR ACCOUNT</span>
+            <h2 id="seller-profile-heading">Seller profile</h2>
+            <p>These registered account details are read-only and are not sent as listing fields.</p>
+          </div>
+          <dl>
+            <div>
+              <dt>Name</dt>
+              <dd>{user?.name}</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>{user?.email}</dd>
+            </div>
+            <div>
+              <dt>Phone</dt>
+              <dd>{user?.phone || 'Not provided'}</dd>
+            </div>
+          </dl>
+        </section>
+
         <div className="form-section-heading second">
           <div>
             <span className="form-step">03 / PRODUCT IMAGE</span>
@@ -192,28 +302,53 @@ export default function ListingForm() {
         </div>
 
         <label>
-          Image URL <span className="optional-label">Optional</span>
+          Upload product photo <span className="optional-label">Optional</span>
           <input
-            type="url"
-            placeholder="https://example.com/your-item.jpg"
-            value={form.imageUrl}
-            onChange={set('imageUrl')}
+            ref={imageInput}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={chooseImage}
           />
           <span className="field-hint">
-            Add a publicly accessible image URL to make your listing more attractive.
+            Choose a JPEG, PNG, or WebP photo up to 5 MB. Your image is uploaded when you publish or save.
           </span>
         </label>
 
-        {form.imageUrl && (
+        <label>
+          Or use an image URL <span className="optional-label">Optional</span>
+          <input
+            type="text"
+            inputMode="url"
+            placeholder="https://example.com/your-item.jpg"
+            value={form.imageUrl}
+            onChange={(e) => {
+              setImageFile(null);
+              set('imageUrl')(e);
+            }}
+          />
+          <span className="field-hint">
+            Existing public image URLs remain supported.
+          </span>
+        </label>
+
+        {previewSource && (
           <div className="image-preview">
-            <img
-              src={form.imageUrl}
-              alt="Listing preview"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-            />
+            {previewError ? (
+              <p role="status">Photo preview is unavailable. Try another image or URL.</p>
+            ) : (
+              <img
+                src={previewSource}
+                alt="Product photo preview"
+                onError={() => setPreviewError(true)}
+              />
+            )}
           </div>
+        )}
+
+        {(imageFile || form.imageUrl) && (
+          <button type="button" className="btn btn-ghost image-clear" onClick={clearImage}>
+            Remove photo
+          </button>
         )}
 
         <div className="form-footer">

@@ -1,5 +1,6 @@
 const Listing = require('../models/Listing');
 const asyncHandler = require('../middleware/asyncHandler');
+const listingImageController = require('./listingImageController');
 
 const SORTS = {
   newest: { createdAt: -1 },
@@ -68,32 +69,68 @@ exports.getListing = asyncHandler(async (req, res) => {
 
 // POST /api/listings
 exports.createListing = asyncHandler(async (req, res) => {
-  const { title, description, price, category, condition, imageUrl } = req.body;
-  const listing = await Listing.create({
-    title,
-    description,
-    price,
-    category,
-    condition,
-    imageUrl,
-    seller: req.user._id,
-  });
+  const { title, description, specifications, price, category, condition, imageUrl } = req.body;
+  await listingImageController.claimForListing(imageUrl, req.user._id, res);
+  let listing;
+  try {
+    listing = await Listing.create({
+      title,
+      description,
+      specifications,
+      price,
+      category,
+      condition,
+      imageUrl,
+      seller: req.user._id,
+    });
+  } catch (err) {
+    try {
+      await listingImageController.scheduleCleanup(imageUrl, req.user._id);
+    } catch (cleanupError) {
+      err.message += ` Uploaded photo cleanup failed: ${cleanupError.message}`;
+    }
+    throw err;
+  }
   res.status(201).json({ listing });
 });
 
 // PUT /api/listings/:id
 exports.updateListing = asyncHandler(async (req, res) => {
   const listing = await findOwnedListing(req, res);
-  ['title', 'description', 'price', 'category', 'condition', 'imageUrl', 'status'].forEach((key) => {
-    if (req.body[key] !== undefined) listing[key] = req.body[key];
-  });
-  await listing.save();
+  const previousImageUrl = listing.imageUrl;
+  const nextImageUrl = req.body.imageUrl === undefined ? previousImageUrl : req.body.imageUrl;
+  const imageChanged = nextImageUrl !== previousImageUrl;
+  if (imageChanged) {
+    await listingImageController.claimForListing(nextImageUrl, req.user._id, res);
+  }
+
+  try {
+    ['title', 'description', 'specifications', 'price', 'category', 'condition', 'imageUrl', 'status'].forEach((key) => {
+      if (req.body[key] !== undefined) listing[key] = req.body[key];
+    });
+    await listing.save();
+  } catch (err) {
+    if (imageChanged) {
+      try {
+        await listingImageController.scheduleCleanup(nextImageUrl, req.user._id);
+      } catch (cleanupError) {
+        err.message += ` Uploaded photo cleanup failed: ${cleanupError.message}`;
+      }
+    }
+    throw err;
+  }
+
+  if (imageChanged) {
+    await listingImageController.scheduleCleanup(previousImageUrl, req.user._id);
+  }
   res.json({ listing });
 });
 
 // DELETE /api/listings/:id
 exports.deleteListing = asyncHandler(async (req, res) => {
   const listing = await findOwnedListing(req, res);
+  const { imageUrl } = listing;
   await listing.deleteOne();
+  await listingImageController.scheduleCleanup(imageUrl, req.user._id);
   res.json({ message: 'Listing deleted' });
 });

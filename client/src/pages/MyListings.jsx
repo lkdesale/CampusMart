@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { errorMessage, formatPrice } from '../api';
+import ListingImage from '../components/ListingImage.jsx';
 
 export default function MyListings() {
   const [listings, setListings] = useState(null);
@@ -150,15 +151,9 @@ export default function MyListings() {
                 <Link
                   to={`/listings/${listing._id}`}
                   className="seller-listing-image"
+                  aria-label={`View ${listing.title}`}
                 >
-                  {listing.imageUrl ? (
-                    <img
-                      src={listing.imageUrl}
-                      alt={listing.title}
-                    />
-                  ) : (
-                    <span>{listing.category}</span>
-                  )}
+                  <ListingImage listing={listing} />
                 </Link>
 
                 <div className="seller-listing-info">

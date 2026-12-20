@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api, { errorMessage, formatPrice } from '../api';
 import { useAuth } from '../context/AuthContext.jsx';
+import ListingImage from '../components/ListingImage.jsx';
 
 export default function ListingDetail() {
   const { id } = useParams();
@@ -59,13 +60,7 @@ export default function ListingDetail() {
 
       <article className="detail">
         <div className="detail-media">
-          {listing.imageUrl ? (
-            <img src={listing.imageUrl} alt={listing.title} />
-          ) : (
-            <div className="placeholder">
-              <span>{listing.category}</span>
-            </div>
-          )}
+          <ListingImage listing={listing} loading="eager" />
 
           {listing.status === 'sold' && (
             <span className="sold-badge">SOLD</span>
@@ -92,6 +87,13 @@ export default function ListingDetail() {
             <h2>About this item</h2>
             <p className="description">{listing.description}</p>
           </div>
+
+          {listing.specifications?.trim() && (
+            <section className="detail-specifications">
+              <h2>Specifications</h2>
+              <p className="description">{listing.specifications}</p>
+            </section>
+          )}
 
           <section className="panel seller-panel">
             <div className="seller-heading">

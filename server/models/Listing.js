@@ -7,6 +7,7 @@ const listingSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true, maxlength: 100 },
     description: { type: String, required: true, trim: true, maxlength: 1000 },
+    specifications: { type: String, trim: true, maxlength: 2000, default: '' },
     price: { type: Number, required: true, min: 0 },
     category: { type: String, enum: CATEGORIES, default: 'other' },
     condition: { type: String, enum: CONDITIONS, default: 'good' },

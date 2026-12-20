@@ -1,16 +1,10 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { formatPrice } from '../api';
+import ListingImage from './ListingImage.jsx';
 
 export default function ListingCard({ listing }) {
   const { user, toggleWishlist } = useAuth();
-
-  const [imageError, setImageError] = useState(false);
-
-  useEffect(() => {
-    setImageError(false);
-  }, [listing.imageUrl]);
 
   const saved = Boolean(
     user?.wishlist?.includes(listing._id)
@@ -24,18 +18,7 @@ export default function ListingCard({ listing }) {
         className="card-media"
         aria-label={`View ${listing.title}`}
       >
-        {listing.imageUrl && !imageError ? (
-          <img
-            src={listing.imageUrl}
-            alt={listing.title}
-            loading="lazy"
-            onError={() => setImageError(true)}
-          />
-        ) : (
-          <div className="placeholder">
-            <span>{listing.category || 'CampusMart'}</span>
-          </div>
-        )}
+        <ListingImage listing={listing} />
 
         <span className="price">
           {formatPrice(listing.price)}
@@ -63,6 +46,7 @@ export default function ListingCard({ listing }) {
           <button
             type="button"
             className={`wishlist-btn ${saved ? 'saved' : ''}`}
+            aria-pressed={saved}
             onClick={() => toggleWishlist(listing._id)}
           >
             {saved ? '♥ Saved to wishlist' : '♡ Save to wishlist'}
