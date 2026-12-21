@@ -76,8 +76,8 @@ campusmart/
 Requirements: Node.js 18+ and a MongoDB database (local install or a free MongoDB Atlas cluster).
 
 ```bash
-git clone <your-repo-url>
-cd campusmart
+git clone https://github.com/lkdesale/CampusMart.git
+cd CampusMart
 
 # Backend
 cd server
@@ -100,7 +100,29 @@ cd server && npm run dev
 cd client && npm run dev
 ```
 
-Open http://localhost:5173. If you ran the seed script, log in with `demo@campusmart.dev` / `demo123`.
+Open http://localhost:5173. If you ran the seed script, you can log in using any of the six demo seller accounts below.
+
+| Seller | Email |
+|---|---|
+| Aarav Sharma | aarav@campusmart.dev |
+| Priya Patel | priya@campusmart.dev |
+| Rohan Mehta | rohan@campusmart.dev |
+| Ananya Desai | ananya@campusmart.dev |
+| Ishaan Verma | ishaan@campusmart.dev |
+| Sneha Kulkarni | sneha@campusmart.dev |
+
+Password for newly created demo accounts: `demo123`.
+
+| Seller | Email |
+|---|---|
+| Aarav Sharma | aarav@campusmart.dev |
+| Priya Patel | priya@campusmart.dev |
+| Rohan Mehta | rohan@campusmart.dev |
+| Ananya Desai | ananya@campusmart.dev |
+| Ishaan Verma | ishaan@campusmart.dev |
+| Sneha Kulkarni | sneha@campusmart.dev |
+
+Password for newly created demo accounts: `demo123`.
 
 ### Running the tests
 
