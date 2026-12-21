@@ -111,7 +111,7 @@ Open http://localhost:5173. If you ran the seed script, you can log in using any
 | Ishaan Verma | ishaan@campusmart.dev |
 | Sneha Kulkarni | sneha@campusmart.dev |
 
-Password for newly created demo accounts: `demo123`.
+Password for all six demo accounts: demo123.
 
 ### Running the tests
 
