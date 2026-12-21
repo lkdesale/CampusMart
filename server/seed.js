@@ -107,6 +107,9 @@ async function seedDatabase() {
 
     await mongoose.connect(process.env.MONGO_URI);
     console.log('Connected to MongoDB.');
+    
+    await Listing.deleteOne({ title: 'College Bag' });
+    console.log('Removed old College Bag listing.');
 
     // Create or update the six demo seller accounts.
     const sellers = {};
